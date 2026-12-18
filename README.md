@@ -157,7 +157,7 @@ On first use, the server will open a browser window for Google OAuth consent. Si
 
 | Tool | Description |
 |------|-------------|
-| `youtube_search` | Search YouTube (100 quota units per call) |
+| `youtube_search` | Search YouTube (own quota: 100 searches per day) |
 | `youtube_search_suggestions` | Get autocomplete suggestions (no quota cost) |
 | `youtube_trending` | Get trending videos by region/category |
 | `youtube_get_categories` | List video categories for a region |
@@ -206,7 +206,7 @@ On first use, the server will open a browser window for Google OAuth consent. Si
 
 | Tool | Description |
 |------|-------------|
-| `youtube_upload_video` | Upload a video (1,600 quota units) |
+| `youtube_upload_video` | Upload a video (own quota: 100 uploads per day) |
 | `youtube_update_video` | Update video metadata |
 | `youtube_set_thumbnail` | Upload custom thumbnail |
 | `youtube_delete_video` | Delete a video |
@@ -240,13 +240,18 @@ On first use, the server will open a browser window for Google OAuth consent. Si
 
 ## Quota Management
 
-The YouTube Data API v3 has a default daily quota of **10,000 units**. This server tracks quota usage client-side and **hard-fails** when the quota is exhausted.
+Since June 2026 the YouTube Data API v3 has separate quota buckets
+([Quota Calculator](https://developers.google.com/youtube/v3/determine_quota_cost)):
 
-Key costs:
-- Most read operations: **1 unit**
-- Search: **100 units**
-- Write operations: **50 units**
-- Video upload: **1,600 units**
+- Video upload (`videos.insert`): own bucket, **100 uploads per day** (1 unit each)
+- Search (`search.list`): own bucket, **100 searches per day** (1 unit each)
+- Everything else: main bucket, **10,000 units per day**
+  - Most read operations: **1 unit**
+  - Write operations: **50 units**
+  - Caption upload: **400 units** (update: 450)
+
+This server tracks each bucket client-side and **hard-fails** when one is exhausted. The count
+starts when the server starts and resets at midnight Pacific Time.
 
 Use `youtube_auth_status` to check current quota usage.
 

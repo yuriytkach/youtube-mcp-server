@@ -21,7 +21,8 @@ def youtube_search(
 ) -> dict:
     """Search YouTube for videos, channels, or playlists.
 
-    Costs 100 quota units per call — use sparingly.
+    Costs 1 unit in the separate search quota (default 100 searches per day), not the
+    main 10,000-unit quota — use sparingly.
 
     Args:
         query: Search query string
@@ -80,7 +81,8 @@ def youtube_search(
     return {
         "results": results,
         "total_results": response.get("pageInfo", {}).get("totalResults", len(results)),
-        "quota_cost": 100,
+        "quota_cost": 1,
+        "quota_bucket": "search_list",
     }
 
 

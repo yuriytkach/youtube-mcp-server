@@ -51,7 +51,8 @@ def youtube_upload_video(
 ) -> dict:
     """Upload a video to YouTube.
 
-    Costs 1,600 quota units. Video is uploaded as private by default.
+    Costs 1 unit in the separate upload quota (default 100 uploads per day), not the
+    main 10,000-unit quota. Video is uploaded as private by default.
 
     Args:
         file_path: Absolute path to the video file
@@ -105,7 +106,8 @@ def youtube_upload_video(
         "publish_at": response["status"].get("publishAt"),
         "contains_synthetic_media": response["status"].get("containsSyntheticMedia"),
         "url": f"https://www.youtube.com/watch?v={response['id']}",
-        "quota_cost": 1600,
+        "quota_cost": 1,
+        "quota_bucket": "video_insert",
     }
 
 
